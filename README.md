@@ -24,7 +24,7 @@ All pilot links lead to the form at `#start`. It collects a name, email, area an
 3. Set `PILOT_WEBHOOK_TOKEN` if your service requires a bearer token.
 4. Restart the server (or configure these environment variables on your hosting provider).
 
-The endpoint receives JSON with `name`, `email`, `location`, `role` (`new`, `tried`, `growing`, `host`, `other`), `time` (`under-30m`, `30-60m`, `1-2h`, `over-2h`), `crops`, `consent`, `source`, and `submittedAt`. It must persist the signup and return a 2xx response. Configure the receiving service to deduplicate by email and apply rate limits to the public signup endpoint at your hosting layer.
+The endpoint receives JSON with `name`, `email`, `location`, `role` (`new`, `tried`, `growing`, `host`, `other`), `time` (`under-30m`, `30-60m`, `1-2h`, `over-2h`), `crops`, `circle` (optional interest in a grower circle: `join`, `host`, `maybe`, `no`, or an empty string when skipped; it sizes the pilot circles and is not a place in one), `consent`, `source`, and `submittedAt`. It must persist the signup and return a 2xx response. Configure the receiving service to deduplicate by email and apply rate limits to the public signup endpoint at your hosting layer.
 
 Secrets stay on the server. `/api/pilot` validates fields and consent, limits request size, checks browser origin, includes a honeypot, and times out failed deliveries. Without a configured destination, it returns an unavailable message. The UI preserves input on errors and only confirms signup after successful delivery. No submissions are stored locally.
 

@@ -21,7 +21,7 @@ export default function PilotForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.get('name'), email: form.get('email'), location: form.get('location'),
-          role: form.get('role'), time: form.get('time'), crops: form.get('crops'), consent: form.get('consent') === 'on',
+          role: form.get('role'), time: form.get('time'), crops: form.get('crops'), circle: form.get('circle') ?? '', consent: form.get('consent') === 'on',
           website: form.get('website'),
         }),
         signal: AbortSignal.timeout(15000),
@@ -66,6 +66,10 @@ export default function PilotForm() {
                 <select id="pilot-time" name="time" defaultValue="" required><option value="" disabled>Select one</option><option value="under-30m">Under 30 minutes</option><option value="30-60m">30 to 60 minutes</option><option value="1-2h">1 to 2 hours</option><option value="over-2h">More than 2 hours</option></select>
               </label>
             </div>
+            <label htmlFor="pilot-circle">Would you like to be part of a grower circle? <span className={styles.optional}>(optional)</span>
+              <select id="pilot-circle" name="circle" defaultValue="" aria-describedby="pilot-circle-note"><option value="">Skip this question</option><option value="join">Yes, I’d like to join one near me</option><option value="host">Yes, and I’d like to host one</option><option value="maybe">Maybe, tell me more</option><option value="no">Not for me</option></select>
+              <span id="pilot-circle-note" className={styles.optional}>Circles are small and invite-only. Your answer helps us plan them; it is not a place in one.</span>
+            </label>
             <label htmlFor="pilot-crops">What would you like to grow? <span className={styles.optional}>(optional)</span><input id="pilot-crops" name="crops" placeholder="e.g. pepper, tomatoes, leafy greens" maxLength={240} /></label>
             <div className={styles.honeypot} aria-hidden="true"><label htmlFor="pilot-website">Leave this empty<input id="pilot-website" name="website" tabIndex={-1} autoComplete="off" /></label></div>
             <label className={styles.consent} htmlFor="pilot-consent"><input id="pilot-consent" name="consent" type="checkbox" required /><span>I agree to be contacted by email about the Furrow pilot. My details will be used to coordinate pilot access and updates.</span></label>
