@@ -28,6 +28,22 @@ test('validates required fields, email, role, time, consent and lengths', async 
     assert.equal((await handler()(request({ ...valid, ...changes }))).status, 400);
   }
 });
+test('circle interest is optional, and only a known answer is accepted', async () => {
+  for (const circle of [undefined, '', 'join', 'host', 'maybe', 'no']) {
+    assert.equal((await handler()(request({ ...valid, circle }))).status, 503, `${circle} passes validation (delivery is unconfigured here)`);
+  }
+  for (const circle of ['yes', 'JOIN', 'x'.repeat(40), 7, true]) {
+    assert.equal((await handler()(request({ ...valid, circle }))).status, 400, `${String(circle).slice(0, 10)} is refused`);
+  }
+});
+test('forwards the circle answer, and an empty one when it was skipped', async () => {
+  const sent = [];
+  const post = handler({ PILOT_WEBHOOK_URL: 'https://receiver.example/signup' }, async (url, options) => { sent.push(JSON.parse(options.body)); return new Response(null, { status: 204 }); });
+  assert.equal((await post(request({ ...valid, circle: 'host' }))).status, 200);
+  assert.equal((await post(request(valid))).status, 200);
+  assert.equal(sent[0].circle, 'host');
+  assert.equal(sent[1].circle, '');
+});
 test('rejects malformed JSON, oversized bodies, bots and cross-origin posts', async () => {
   const post = handler();
   assert.equal((await post(new Request('https://furrow.example/api/pilot', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' }))).status, 400);
